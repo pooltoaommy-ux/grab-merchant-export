@@ -1,0 +1,31 @@
+name: Grab Merchant Export
+
+on:
+  schedule:
+    - cron: "0 22 * * *"   # รันทุกวันตอนตี 5 เวลาไทย (22:00 UTC)
+  workflow_dispatch:       # กดรันเองได้จากหน้า Actions
+
+jobs:
+  run-export:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install selenium webdriver-manager google-auth google-auth-oauthlib google-auth-httplib2 google-api-python-client
+
+      - name: Run Grab Export Script
+        env:
+          GRAB_USER: ${{ secrets.GRAB_USER }}
+          GRAB_PASS: ${{ secrets.GRAB_PASS }}
+        run: |
+          python grab_export.py
